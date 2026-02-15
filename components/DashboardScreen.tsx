@@ -82,13 +82,16 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ user, onLogout, saved
       
       // If no calendar was previously selected, set a sensible default.
       if (!savedSettings.selectedCalendarId && fetchedCalendars.length > 0) {
+          let defaultId = fetchedCalendars[0].id;
           const primaryCalendar = fetchedCalendars.find(c => c.primary);
           if (primaryCalendar) {
-            setSelectedCalendarId(primaryCalendar.id);
-          } else {
-            // If no primary calendar, default to the first one in the list.
-            setSelectedCalendarId(fetchedCalendars[0].id);
+            defaultId = primaryCalendar.id;
           }
+          setSelectedCalendarId(defaultId);
+
+          // Auto-save the default selection to sync state and avoid "dirty" UI
+          const newSettings = { ...savedSettings, selectedCalendarId: defaultId };
+          onSettingsSave(newSettings);
       }
     } catch (err) {
       if (err instanceof UnauthorizedError || (err instanceof Error && err.message === 'Unauthorized')) {
@@ -101,7 +104,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ user, onLogout, saved
     } finally {
       setIsLoading(false);
     }
-  }, [user.accessToken, savedSettings.selectedCalendarId]);
+  }, [user.accessToken, savedSettings.selectedCalendarId, savedSettings, onSettingsSave]);
   
   const loadEvents = useCallback(async () => {
     if (!selectedCalendarId) {
@@ -188,7 +191,6 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ user, onLogout, saved
       });
     } else {
       // Fallback for local development outside the extension context
-      console.warn("chrome.storage.sync not available. Saving to localStorage only.");
       onSettingsSave(newSettings);
       setSaveStatus('saved');
       setIsDirty(false);

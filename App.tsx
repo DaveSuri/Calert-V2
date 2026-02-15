@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import LoginScreen from './components/LoginScreen';
 import DashboardScreen from './components/DashboardScreen';
 import PricingScreen from './components/PricingScreen';
@@ -12,8 +12,7 @@ declare var google: any;
 
 // Storage keys
 const USER_STORAGE_KEY = 'calert_user';
-const SETTINGS_STORAGE_KEY = 'calert_settings';
-const ONBOARDING_COMPLETE_KEY = 'calert_onboarding_complete';
+const ONBOARDING_COMPLETED_EMAILS_KEY = 'calert_onboarding_completed_emails';
 
 // --- Google OAuth Client IDs ---
 // We need separate Client IDs for the web app and the Chrome Extension because
@@ -46,35 +45,56 @@ const App: React.FC = () => {
     }
   });
 
-  const [settings, setSettings] = useState<Settings>(() => {
-     try {
-      const storedSettings = localStorage.getItem(SETTINGS_STORAGE_KEY);
-      return storedSettings ? JSON.parse(storedSettings) : { selectedCalendarId: null, isEnabled: true };
-    } catch {
-      return { selectedCalendarId: null, isEnabled: true };
-    }
-  });
+  const [settings, setSettings] = useState<Settings>({ selectedCalendarId: null, isEnabled: true });
   
   const [view, setView] = useState<'dashboard' | 'pricing' | 'account'>('dashboard');
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState<boolean>(() => {
-    return localStorage.getItem(ONBOARDING_COMPLETE_KEY) === 'true';
+    // Synchronously check if user has completed onboarding to prevent flash
+    if (user) {
+      try {
+        const completedEmailsStr = localStorage.getItem(ONBOARDING_COMPLETED_EMAILS_KEY);
+        const completedEmails: string[] = completedEmailsStr ? JSON.parse(completedEmailsStr) : [];
+        return completedEmails.includes(user.email);
+      } catch {
+        return false;
+      }
+    }
+    return false;
   });
 
-
+  // Load user settings and onboarding status when user changes
   useEffect(() => {
     if (user) {
       localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+
+      // Load per-user settings
+      const settingsKey = `calert_settings_${user.email}`;
+      try {
+        const storedSettings = localStorage.getItem(settingsKey);
+        if (storedSettings) {
+          setSettings(JSON.parse(storedSettings));
+        } else {
+          setSettings({ selectedCalendarId: null, isEnabled: true });
+        }
+      } catch {
+        setSettings({ selectedCalendarId: null, isEnabled: true });
+      }
+
+      // Check onboarding status for this user
+      try {
+        const completedEmailsStr = localStorage.getItem(ONBOARDING_COMPLETED_EMAILS_KEY);
+        const completedEmails: string[] = completedEmailsStr ? JSON.parse(completedEmailsStr) : [];
+        setHasCompletedOnboarding(completedEmails.includes(user.email));
+      } catch {
+        setHasCompletedOnboarding(false);
+      }
+
     } else {
       localStorage.removeItem(USER_STORAGE_KEY);
-      // Also clear onboarding status on logout
-      localStorage.removeItem(ONBOARDING_COMPLETE_KEY);
       setHasCompletedOnboarding(false);
+      setSettings({ selectedCalendarId: null, isEnabled: true });
     }
   }, [user]);
-
-  useEffect(() => {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-  }, [settings]);
 
   // Register a global unauthorized handler to trigger re-auth and allow a retry once
   useEffect(() => {
@@ -152,13 +172,36 @@ const App: React.FC = () => {
     setUser(null);
   };
 
-  const handleSettingsSave = (newSettings: Settings) => {
+  const handleSettingsSave = useCallback((newSettings: Settings) => {
     setSettings(newSettings);
-  };
+    if (user) {
+      const settingsKey = `calert_settings_${user.email}`;
+      localStorage.setItem(settingsKey, JSON.stringify(newSettings));
+    }
+  }, [user]);
 
   const handleOnboardingComplete = (initialSettings: Settings) => {
     setSettings(initialSettings);
-    localStorage.setItem(ONBOARDING_COMPLETE_KEY, 'true');
+
+    if (user) {
+      // Save settings for this user
+      const settingsKey = `calert_settings_${user.email}`;
+      localStorage.setItem(settingsKey, JSON.stringify(initialSettings));
+
+      // Save onboarding status
+      try {
+        const completedEmailsStr = localStorage.getItem(ONBOARDING_COMPLETED_EMAILS_KEY);
+        const completedEmails: string[] = completedEmailsStr ? JSON.parse(completedEmailsStr) : [];
+
+        if (!completedEmails.includes(user.email)) {
+          completedEmails.push(user.email);
+          localStorage.setItem(ONBOARDING_COMPLETED_EMAILS_KEY, JSON.stringify(completedEmails));
+        }
+      } catch (e) {
+        console.error("Failed to save onboarding status", e);
+      }
+    }
+
     setHasCompletedOnboarding(true);
   };
 
