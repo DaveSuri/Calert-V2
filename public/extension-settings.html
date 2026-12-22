@@ -1,146 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calert Extension Settings</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-            max-width: 600px;
-            margin: 40px auto;
-            padding: 20px;
-            background: #f8fafc;
-        }
-        .container {
-            background: white;
-            border-radius: 12px;
-            padding: 32px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-        h1 {
-            color: #1f2937;
-            margin-bottom: 24px;
-            font-size: 24px;
-        }
-        .status {
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 24px;
-            font-weight: 500;
-        }
-        .status.success {
-            background: #d1fae5;
-            color: #065f46;
-            border: 1px solid #a7f3d0;
-        }
-        .status.error {
-            background: #fee2e2;
-            color: #991b1b;
-            border: 1px solid #fca5a5;
-        }
-        .status.warning {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fcd34d;
-        }
-        button {
-            background: #4f46e5;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 500;
-            cursor: pointer;
-            margin-right: 12px;
-            margin-bottom: 12px;
-        }
-        button:hover {
-            background: #4338ca;
-        }
-        button:disabled {
-            background: #9ca3af;
-            cursor: not-allowed;
-        }
-        .calendar-list {
-            margin: 16px 0;
-        }
-        .calendar-item {
-            padding: 12px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .calendar-item:hover {
-            border-color: #4f46e5;
-            background: #f8fafc;
-        }
-        .calendar-item.selected {
-            border-color: #4f46e5;
-            background: #eef2ff;
-        }
-        .loading {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid #f3f4f6;
-            border-top: 2px solid #4f46e5;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        .toggle {
-            display: inline-flex;
-            align-items: center;
-            margin: 16px 0;
-        }
-        .toggle input[type="checkbox"] {
-            margin-right: 8px;
-            transform: scale(1.2);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Set up Calert</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: #f3f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 28px 16px;
+    }
+    .shell {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      margin: 0 0 20px 0;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .meta-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #334155;
+      margin-bottom: 14px;
+      word-break: break-all;
+    }
+    .status {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .status.warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .status.success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .status.error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .step-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+    .step-header {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title { margin: 0 0 4px 0; font-size: 16px; font-weight: 700; }
+    .step-desc { margin: 0; font-size: 13px; color: #475569; line-height: 1.45; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary { background: #4f46e5; color: #ffffff; flex: 1; }
+    .btn-primary:hover:not(:disabled) { background: #4338ca; }
+    .btn-primary:disabled { background: #a5b4fc; cursor: not-allowed; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; flex: 1; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-full { width: 100%; }
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .toggle-box input { transform: scale(1.15); }
+    .calendar-list { margin-top: 12px; }
+    .calendar-item {
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .calendar-item.selected { border-color: #4f46e5; background: #eef2ff; }
+    .api-fields label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .api-fields input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .debug-box {
+      margin-top: 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Calert Extension Settings</h1>
-        
-        <div id="status" class="status warning">
-            Extension not configured. Please complete setup below.
-        </div>
+  <div class="shell">
+    <h1>Set up Calert</h1>
+    <p class="subtitle">Connect Google Calendar, choose what to monitor, and turn on full-screen meeting alerts in three quick steps.</p>
 
-        <div class="toggle">
-            <input type="checkbox" id="enableToggle">
-            <label for="enableToggle">Enable Calert Monitoring</label>
-        </div>
-
-        <div style="margin: 16px 0; padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-            <h3 style="margin-top: 0; margin-bottom: 12px; font-size: 16px; color: #1f2937;">AI Coding Tools &amp; Public API (Optional)</h3>
-            <label for="serverBaseUrl" style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Calert Server URL</label>
-            <input type="url" id="serverBaseUrl" placeholder="https://calert.crosetta.com" style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; margin-bottom:10px;">
-            <label for="calertApiKey" style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Calert API Key (cal_live_...)</label>
-            <input type="password" id="calertApiKey" placeholder="cal_live_..." style="width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px;">
-        </div>
-
-        <button id="loginBtn">1. Login with Google</button>
-        <button id="loadCalendarsBtn" disabled>2. Load Calendars</button>
-        <button id="saveSettingsBtn" disabled>3. Save Settings</button>
-
-        <div id="calendars" class="calendar-list" style="display: none;">
-            <h3>Select your primary calendar:</h3>
-            <div id="calendarList"></div>
-        </div>
-
-        <div id="debug" style="margin-top: 24px; padding: 16px; background: #f9fafb; border-radius: 8px; font-family: monospace; font-size: 12px; display: none;">
-            <strong>Debug Info:</strong><br>
-            <div id="debugContent"></div>
-        </div>
+    <div class="meta-box">
+      <div><strong>Version:</strong> <span id="extVersion">1.0.4</span></div>
+      <div><strong>Client ID:</strong> <span id="extClientId">318294354261-cpjuna36447pq0e8ni4i8fq2ke5kv0uh.apps.googleusercontent.com</span></div>
+      <div><strong>Extension ID:</strong> <span id="extId">acllinilfdeogkeepgbkkpokkknjmlgb</span></div>
     </div>
 
-    <script src="extension-settings.js"></script>
+    <div id="status" class="status warning">
+      Extension not configured. Complete the steps below to get started.
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">
+        <span class="step-num">1</span>
+        <div>
+          <h2 class="step-title">Connect your Google account</h2>
+          <p class="step-desc">Sign in and grant access so Calert can read calendar data for your reminders.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="loginBtn" class="btn-primary">Login with Google</button>
+        <button id="troubleshootBtn" class="btn-secondary">Troubleshoot sign-in</button>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">
+        <span class="step-num">2</span>
+        <div>
+          <h2 class="step-title">Select the calendar to watch</h2>
+          <p class="step-desc">Load your calendars and tap the one Calert should use for upcoming meeting alerts.</p>
+        </div>
+      </div>
+      <button id="loadCalendarsBtn" class="btn-primary btn-full" disabled>Load calendars</button>
+      <div id="calendars" class="calendar-list" style="display: none;">
+        <div id="calendarList"></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-header">
+        <span class="step-num">3</span>
+        <div>
+          <h2 class="step-title">Turn on meeting notifications</h2>
+          <p class="step-desc">Enable Calert's full-screen alerts and save your settings.</p>
+        </div>
+      </div>
+      <label class="toggle-box" for="enableToggle">
+        <input type="checkbox" id="enableToggle" />
+        <span>Enable Calert monitoring</span>
+      </label>
+      <div class="api-fields">
+        <label for="serverBaseUrl">Calert Server URL (Optional for AI Coding Tools)</label>
+        <input type="url" id="serverBaseUrl" placeholder="https://calert.crosetta.com" />
+        <label for="calertApiKey">Calert API Key (cal_live_...)</label>
+        <input type="password" id="calertApiKey" placeholder="cal_live_..." />
+      </div>
+      <button id="saveSettingsBtn" class="btn-primary btn-full" disabled>Save settings</button>
+    </div>
+
+    <div id="debug" class="debug-box">
+      <div style="color:#94a3b8; margin-bottom:6px;">Debug details</div>
+      <div id="debugContent"></div>
+    </div>
+  </div>
+
+  <script src="extension-settings.js"></script>
 </body>
 </html>

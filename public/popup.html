@@ -1,10 +1,10 @@
 <!doctype html>
 <html>
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Calert</title>
-    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <div class="container">
@@ -13,13 +13,20 @@
         <div class="title">Calert</div>
       </div>
       <div id="status" class="status status-off">Monitoring inactive</div>
+      <div id="subBanner" class="sub-banner">
+        Free tier active (100 API alerts &amp; 10 AI Triages/mo).
+      </div>
       <div class="actions">
         <button id="openSettings" class="btn">Settings</button>
-        <button id="reschedule" class="btn btn-secondary">Reschedule</button>
+        <button id="upgradeBtn" class="btn btn-secondary">Upgrade</button>
       </div>
+      <button id="supportBtn" class="btn btn-full">Support the developer</button>
+      <p class="alpha-note">
+        Currently the product is at alpha stage and you can send your feedback on
+        support@crosetta.com so that we make sure we are able to develop in the
+        direction our patrons want us to get developed in
+      </p>
     </div>
     <script src="popup.js"></script>
   </body>
-  </html>
-
-
+</html>
