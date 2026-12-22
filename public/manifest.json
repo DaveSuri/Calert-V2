@@ -1,12 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Calert",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Never miss a meeting. Calert provides assertive, full-screen notifications for your Google Calendar events.",
   "permissions": [
     "storage",
     "alarms",
-    "tabs",
     "identity"
   ],
   "host_permissions": [
