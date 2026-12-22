@@ -5,6 +5,12 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const { GoogleGenAI } = require('@google/genai');
 const { db } = require('./server/firebaseAdmin');
+const fs = require('node:fs');
+const {
+  createCalertPublicRouter,
+  handleRazorpayWebhook,
+  getRequestOrigin,
+} = require('./server/publicApi');
 
 const app = express();
 const port = process.env.PORT || 8080;
@@ -23,6 +29,11 @@ app.use(cors({
 
     // Allow Chrome Extension origins (chrome-extension:// protocol)
     if (origin.startsWith('chrome-extension://')) {
+      return callback(null, true);
+    }
+
+    // Allow Calert production domain
+    if (origin === 'https://calert.crosetta.com') {
       return callback(null, true);
     }
 
@@ -56,8 +67,11 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-App-Token']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-App-Token', 'X-Api-Key', 'Idempotency-Key']
 }));
+
+// Raw body route for Razorpay webhook HMAC verification (must come before express.json)
+app.post('/v1/calert/webhooks/razorpay', express.raw({ type: 'application/json', limit: '1mb' }), handleRazorpayWebhook);
 
 // Request size limits and JSON parsing
 app.use(express.json({ limit: '1mb' }));
@@ -67,7 +81,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.options('*', (req, res) => {
   res.header('Access-Control-Allow-Origin', req.headers.origin);
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-App-Token');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-App-Token, X-Api-Key, Idempotency-Key');
   res.header('Access-Control-Allow-Credentials', 'true');
   res.sendStatus(200);
 });
@@ -343,6 +357,20 @@ apiRouter.get('/events', async (req, res) => {
 });
 
 app.use('/api', apiRouter);
+app.use('/v1/calert', createCalertPublicRouter());
+
+// Public developer portal, OpenAPI 3.1 spec, and llms.txt for AI coding tools
+app.get('/developers', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'developers.html'));
+});
+app.get('/openapi.json', (req, res) => {
+  const raw = fs.readFileSync(path.join(__dirname, 'public', 'openapi.json'), 'utf8');
+  res.type('application/json').send(raw.replaceAll('{{ORIGIN}}', getRequestOrigin(req)));
+});
+app.get('/llms.txt', (req, res) => {
+  const raw = fs.readFileSync(path.join(__dirname, 'public', 'llms.txt'), 'utf8');
+  res.type('text/plain').send(raw.replaceAll('{{ORIGIN}}', getRequestOrigin(req)));
+});
 
 // Health check endpoint
 app.get('/health', (req, res) => {

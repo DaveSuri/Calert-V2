@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calert Developers — Public API &amp; AI Coding Tool Integration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased">
+  <main class="max-w-4xl mx-auto px-6 py-14 space-y-10">
+    <header class="space-y-3">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold">
+        Calert Public API v1 · Compatible with DaveSuri/Calert-V2 Chrome Extension
+      </div>
+      <h1 class="text-4xl font-extrabold tracking-tight">Unmissable Screen Takeovers for AI Coding Tools</h1>
+      <p class="text-slate-300 text-lg">
+        Let Antigravity, Cursor, Claude Code, or CI/CD pipelines summon a human with a full-screen browser alert,
+        wait for Approve/Reject decisions, and enforce metered billing after free limits.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href="/openapi.json" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold">OpenAPI 3.1 Spec</a>
+        <a href="/llms.txt" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold">llms.txt</a>
+        <a href="https://calert.crosetta.com/pricing/#api-usage" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Upgrade / Buy Credits (Razorpay)</a>
+      </div>
+    </header>
+
+    <section class="grid md:grid-cols-3 gap-4">
+      <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-sm text-slate-400">Free Tier</div>
+        <div class="text-2xl font-bold mt-1">$0 / mo</div>
+        <p class="text-sm text-slate-300 mt-2">100 alerts/mo + 10 AI Triage calls/mo. Returns HTTP 402 with checkout URL once exhausted.</p>
+      </div>
+      <div class="p-5 rounded-xl bg-slate-900 border border-indigo-500/40">
+        <div class="text-sm text-indigo-300">Pay-As-You-Go Credits</div>
+        <div class="text-2xl font-bold mt-1">$10 Pack</div>
+        <p class="text-sm text-slate-300 mt-2">1,000 alerts ($0.01/alert) or 500 AI Triage calls ($0.02/call). Idempotency-Key protected.</p>
+      </div>
+      <div class="p-5 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="text-sm text-slate-400">Pro &amp; Teams</div>
+        <div class="text-2xl font-bold mt-1">$8 / $15 mo</div>
+        <p class="text-sm text-slate-300 mt-2">Unlimited alerts &amp; AI Triage, priority overrides, and Razorpay webhook sync.</p>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold">1. Issue an API Key &amp; Trigger an Alert</h2>
+      <pre class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs overflow-x-auto text-emerald-300"><code># 1) Create a free API key
+curl -X POST /v1/calert/keys -H "Content-Type: application/json" -d '{"label":"ai-agent"}'
+
+# 2) Trigger a full-screen Human-in-the-Loop alert
+curl -X POST /v1/calert/alerts \
+  -H "Authorization: Bearer cal_live_YOUR_KEY" \
+  -H "Idempotency-Key: step-approve-42" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Approve Production Deploy?",
+    "source_system": "Antigravity Agent",
+    "criticality_level": "P1 - Critical",
+    "action_required": "Review diff and click Approve",
+    "actions": ["Approve", "Reject"]
+  }'</code></pre>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold">2. Chrome Extension Polling (`DaveSuri/Calert-V2`)</h2>
+      <pre class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs overflow-x-auto text-sky-300"><code>// Poll pending alerts from background.js
+const res = await fetch('YOUR_SERVER_ORIGIN/v1/calert/alerts/pending', {
+  headers: { 'X-Api-Key': 'cal_live_YOUR_KEY' }
+});
+const { alerts } = await res.json();
+
+// Post human decision from calert_tab.js
+await fetch(`YOUR_SERVER_ORIGIN/v1/calert/alerts/${alertId}/ack`, {
+  method: 'POST',
+  headers: { 'X-Api-Key': 'cal_live_YOUR_KEY', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ decision: 'Approve' })
+});</code></pre>
+    </section>
+  </main>
+</body>
+</html>

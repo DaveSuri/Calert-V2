@@ -1,0 +1,104 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Calert Public API",
+    "version": "1.0.0",
+    "description": "Trigger unmissable full-screen browser alerts, Human-in-the-Loop approvals, and Gemini AI Triage for AI coding tools and the Calert Chrome Extension."
+  },
+  "servers": [
+    { "url": "{{ORIGIN}}" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "CalertApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Calert API key (cal_live_...) issued by POST /v1/calert/keys"
+      }
+    }
+  },
+  "security": [{ "CalertApiKey": [] }],
+  "paths": {
+    "/v1/calert/keys": {
+      "post": {
+        "summary": "Issue a scoped Calert API key",
+        "security": [],
+        "responses": {
+          "201": { "description": "API key created" }
+        }
+      }
+    },
+    "/v1/calert/usage": {
+      "get": {
+        "summary": "Check monthly free quota and prepaid credit balance",
+        "responses": {
+          "200": { "description": "Current usage and limits" }
+        }
+      }
+    },
+    "/v1/calert/alerts": {
+      "post": {
+        "summary": "Trigger a full-screen browser alert or HITL approval",
+        "responses": {
+          "201": { "description": "Alert queued for Chrome Extension" },
+          "402": { "description": "Free limit reached; payment or credit top-up required" }
+        }
+      }
+    },
+    "/v1/calert/alerts/pending": {
+      "get": {
+        "summary": "Poll pending alerts (used by Calert Chrome Extension)",
+        "responses": {
+          "200": { "description": "List of pending alerts" }
+        }
+      }
+    },
+    "/v1/calert/alerts/{id}": {
+      "get": {
+        "summary": "Get alert status and human decision",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Alert details" }
+        }
+      }
+    },
+    "/v1/calert/alerts/{id}/ack": {
+      "post": {
+        "summary": "Acknowledge or decide an alert from the Chrome Extension",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Alert acknowledged" }
+        }
+      }
+    },
+    "/v1/calert/triage": {
+      "post": {
+        "summary": "Run Gemini AI Triage on incident or build logs",
+        "responses": {
+          "200": { "description": "Triage summary" },
+          "402": { "description": "Free triage limit reached" }
+        }
+      }
+    },
+    "/v1/calert/billing/topup": {
+      "post": {
+        "summary": "Create a Razorpay order for prepaid API credits or Pro upgrade",
+        "responses": {
+          "200": { "description": "Razorpay order details or sandbox credit confirmation" }
+        }
+      }
+    },
+    "/v1/calert/billing/verify": {
+      "post": {
+        "summary": "Verify Razorpay payment signature and credit workspace",
+        "responses": {
+          "200": { "description": "Payment verified and credits added" }
+        }
+      }
+    }
+  }
+}

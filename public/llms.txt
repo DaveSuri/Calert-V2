@@ -1,0 +1,38 @@
+# Calert Public API (`calert.crosetta.com` / `DaveSuri/Calert-V2`)
+
+> Unmissable, full-screen browser takeover alerts & Human-in-the-Loop (HITL) approval API for AI coding tools, CI/CD pipelines, and the Calert Chrome Extension.
+
+## Quickstart for AI Coding Tools
+
+1. **Create a free API key** (`100` free alerts/month, `10` free AI Triage calls/month):
+   ```bash
+   curl -X POST {{ORIGIN}}/v1/calert/keys \
+     -H "Content-Type: application/json" \
+     -d '{"label":"cursor-agent"}'
+   ```
+2. **Trigger a full-screen alert / approval request**:
+   ```bash
+   curl -X POST {{ORIGIN}}/v1/calert/alerts \
+     -H "Authorization: Bearer cal_live_..." \
+     -H "Idempotency-Key: deploy-prod-123" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "title": "Approve Production Migration",
+       "source_system": "AI Coding Agent",
+       "criticality_level": "P1 - Critical",
+       "action_required": "Review SQL diff and click Approve",
+       "actions": ["Approve", "Reject"]
+     }'
+   ```
+3. **Poll for human decision** (`GET {{ORIGIN}}/v1/calert/alerts/{id}`):
+   - Chrome Extension (`DaveSuri/Calert-V2`) polls `GET {{ORIGIN}}/v1/calert/alerts/pending` and posts human decisions to `POST {{ORIGIN}}/v1/calert/alerts/{id}/ack`.
+
+## Metering & Billing (HTTP 402 Payment Required)
+- **Free Tier:** `100` alerts/month + `10` AI Triage calls/month.
+- **Overages / Credits:** `$0.01` per extra alert, `$0.02` per AI Triage call, or upgrade to **Pro ($8/mo)** / **Teams ($15/user/mo)**.
+- When free limits are exceeded with `0` prepaid credits, endpoints return `HTTP 402` with `payment_provider: "razorpay"`, `create_order_endpoint` (`/v1/calert/billing/topup`), `verify_endpoint` (`/v1/calert/billing/verify`), and `checkout_url` (`https://calert.crosetta.com/pricing/#api-usage`).
+
+## Discovery
+- OpenAPI 3.1 Spec: `{{ORIGIN}}/openapi.json`
+- Developer Portal: `{{ORIGIN}}/developers`
+- Chrome Extension Repo: https://github.com/DaveSuri/Calert-V2
